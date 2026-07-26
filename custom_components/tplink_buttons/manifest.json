@@ -10,5 +10,5 @@
   "issue_tracker": "https://gitlab.samantha.wiki/samantha/tplink-buttons/-/issues",
   "loggers": ["kasa"],
   "requirements": ["python-kasa>=0.10.2"],
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

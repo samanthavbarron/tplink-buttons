@@ -15,7 +15,10 @@ MODE_DIAL = "dial"
 
 DEFAULT_POLL_INTERVAL = 0.5
 DEFAULT_MODE = MODE_BUTTONS
-DEFAULT_ANCHOR_BRIGHTNESS = 50
+# Physical presses snap to a 7-level grid (~1/18/34/51/67/84/100 on the
+# TS25); the anchor must sit on the grid or press-count inference from
+# brightness deltas is off by one step.
+DEFAULT_ANCHOR_BRIGHTNESS = 51
 DEFAULT_STEP_SIZE = 16
 
 BUTTON_UP = "brightness_up"

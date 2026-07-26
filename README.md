@@ -83,8 +83,14 @@ of them in the entity registry they stay enabled.
 | --- | --- | --- |
 | Poll interval | 0.5 s | Press-to-event latency ceiling |
 | Detection mode | buttons | See above |
-| Anchor brightness | 50 | Neutral brightness in buttons mode |
+| Anchor brightness | 51 | Neutral brightness in buttons mode |
 | Brightness % per press | 16 | Used to infer press `count` from a brightness delta |
+
+On the TS25, physical up/down presses snap the brightness to a 7-level grid
+(measured: 1 / 18 / 34 / 51 / 67 / 84 / 100). The default anchor of 51 sits
+on that grid so that every press moves brightness by a full step (±16–17)
+and multi-press counts are inferred correctly. If you change the anchor,
+pick a grid value.
 
 ## Caveats
 
