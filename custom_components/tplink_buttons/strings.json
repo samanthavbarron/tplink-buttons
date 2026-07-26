@@ -50,13 +50,14 @@
       }
     }
   },
+  "device_automation": {
+    "trigger_type": {
+      "brightness_up": "Brightness up pressed",
+      "brightness_down": "Brightness down pressed",
+      "toggle": "Toggle pressed"
+    }
+  },
   "entity": {
-    "event": {
-      "brightness_up": { "name": "Brightness up" },
-      "brightness_down": { "name": "Brightness down" },
-      "toggle": { "name": "Toggle" },
-      "button": { "name": "Button" }
-    },
     "button": {
       "press_brightness_up": { "name": "Press brightness up" },
       "press_brightness_down": { "name": "Press brightness down" },

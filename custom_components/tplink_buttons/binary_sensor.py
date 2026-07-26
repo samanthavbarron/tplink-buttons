@@ -11,6 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import TplinkButtonsConfigEntry
+from .const import MODE_DIAL
 from .coordinator import TplinkButtonsCoordinator
 from .entity import build_device_info
 
@@ -20,14 +21,18 @@ async def async_setup_entry(
     entry: TplinkButtonsConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    async_add_entities([TplinkPowerSensor(entry.runtime_data)])
+    coordinator = entry.runtime_data
+    if coordinator.mode == MODE_DIAL:
+        async_add_entities([TplinkPowerSensor(coordinator)])
 
 
 class TplinkPowerSensor(
     CoordinatorEntity[TplinkButtonsCoordinator], BinarySensorEntity
 ):
-    """The switch's on/off state. In buttons mode this sits at 'on'
-    between presses; in dial mode it tracks the physical toggle."""
+    """The switch's on/off state, tracking the physical toggle.
+
+    Only created in dial mode; in buttons mode it would just sit at 'on'
+    between presses."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "power"

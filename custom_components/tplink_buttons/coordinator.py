@@ -14,7 +14,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -36,7 +35,6 @@ from .const import (
     DOMAIN,
     MODE_BUTTONS,
     SETTLE_TIMEOUT,
-    SIGNAL_PRESS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -175,9 +173,6 @@ class TplinkButtonsCoordinator(DataUpdateCoordinator[SwitchSample]):
             self._ha_device_id = device_entry.id if device_entry else None
         for event in events:
             _LOGGER.debug("%s press: %s", self.device.host, event)
-            async_dispatcher_send(
-                self.hass, SIGNAL_PRESS.format(self.config_entry.entry_id), event
-            )
             self.hass.bus.async_fire(
                 BUS_EVENT,
                 {

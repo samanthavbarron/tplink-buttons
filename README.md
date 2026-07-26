@@ -27,22 +27,22 @@ Two detection modes (per switch, in the integration options):
   a persistent multi-position dial and the power sensor as a real toggle, but
   presses that don't change state (up at max, down at min) are invisible.
 
-## Entities
+## Triggers and entities
+
+Automations trigger on presses via **device triggers**: pick the switch's
+device in the automation editor and choose "Brightness up pressed",
+"Brightness down pressed", or "Toggle pressed". Under the hood every press
+fires a `tplink_buttons_event` on the Home Assistant event bus with
+`device_id`, `name`, `button`, `count` (several presses can land in one poll
+window), and `delta`/`to_state` — usable directly as an event trigger too.
 
 Per switch:
 
 | Entity | Description |
 | --- | --- |
-| `event.<name>_brightness_up` | Fires `pressed` on each up press (`count` in event data if several presses landed in one poll window) |
-| `event.<name>_brightness_down` | Same, for down |
-| `event.<name>_toggle` | Fires `pressed` on toggle (`to_state`: on/off) |
-| `event.<name>_button` | Combined entity; `event_type` is `brightness_up` / `brightness_down` / `toggle` |
-| `sensor.<name>_brightness_level` | Stored brightness % (meaningful in dial mode) |
-| `binary_sensor.<name>_power_state` | On/off state (meaningful in dial mode) |
-| `button.<name>_press_*` | Virtual buttons: pressing them in HA fires the same events as a physical press (with `virtual: true` in the event data) |
-
-Every press also fires a `tplink_buttons_event` on the Home Assistant event
-bus with `device_id`, `name`, `button`, `count`, and `delta`/`to_state`.
+| `button.<name>_press_*` | Virtual buttons: pressing them in HA fires the same press events as the physical button (with `virtual: true` in the event data) |
+| `sensor.<name>_brightness_level` | Stored brightness % — dial mode only |
+| `binary_sensor.<name>_power_state` | On/off state — dial mode only |
 
 ## Installation
 

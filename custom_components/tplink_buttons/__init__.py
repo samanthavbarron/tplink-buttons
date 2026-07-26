@@ -12,17 +12,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import CONF_DEVICE_CONFIG
+from .const import CONF_DEVICE_CONFIG, CONF_MODE, DEFAULT_MODE, MODE_DIAL
 from .coordinator import TplinkButtonsCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [
-    Platform.BINARY_SENSOR,
-    Platform.BUTTON,
-    Platform.EVENT,
-    Platform.SENSOR,
-]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
 # Core tplink entity domains that only make sense when the switch drives a
 # real light; hidden on first setup so the device stops looking like a light.
@@ -49,11 +44,35 @@ async def async_setup_entry(
     coordinator = TplinkButtonsCoordinator(hass, entry, device)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    # Press detection must run even with no entities subscribed (in buttons
+    # mode nothing consumes coordinator data), and a DataUpdateCoordinator
+    # only polls while it has listeners — so hold one open for the entry's
+    # lifetime.
+    entry.async_on_unload(coordinator.async_add_listener(lambda: None))
 
+    _async_cleanup_stale_entities(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_hide_core_entities(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
+
+
+def _async_cleanup_stale_entities(
+    hass: HomeAssistant, entry: TplinkButtonsConfigEntry
+) -> None:
+    """Drop registry entries for entities this entry no longer provides.
+
+    The event entities were replaced by device triggers, and the state
+    sensors only exist in dial mode.
+    """
+    keep_domains = {"button"}
+    if entry.options.get(CONF_MODE, DEFAULT_MODE) == MODE_DIAL:
+        keep_domains |= {"sensor", "binary_sensor"}
+    ent_reg = er.async_get(hass)
+    for ent in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+        if ent.domain not in keep_domains:
+            _LOGGER.debug("Removing stale entity %s", ent.entity_id)
+            ent_reg.async_remove(ent.entity_id)
 
 
 def _async_hide_core_entities(

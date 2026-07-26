@@ -23,11 +23,6 @@ BUTTON_DOWN = "brightness_down"
 BUTTON_TOGGLE = "toggle"
 BUTTONS = [BUTTON_UP, BUTTON_DOWN, BUTTON_TOGGLE]
 
-EVENT_TYPE_PRESSED = "pressed"
-
-# Dispatcher signal, formatted with the config entry id.
-SIGNAL_PRESS = f"{DOMAIN}_press_{{}}"
-
 # Event fired on the Home Assistant event bus for every detected press.
 BUS_EVENT = f"{DOMAIN}_event"
 
