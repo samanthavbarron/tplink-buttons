@@ -11,7 +11,7 @@ from typing import Any
 from kasa import AuthenticationError, Device, KasaException, Module
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -159,6 +159,11 @@ class TplinkButtonsCoordinator(DataUpdateCoordinator[SwitchSample]):
                 }
             )
         return events
+
+    @callback
+    def simulate_press(self, button: str) -> None:
+        """Fire a press event as if the physical button had been pressed."""
+        self._fire([{"button": button, "count": 1, "virtual": True}])
 
     def _fire(self, events: list[dict[str, Any]]) -> None:
         if not events:

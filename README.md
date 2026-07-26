@@ -39,6 +39,7 @@ Per switch:
 | `event.<name>_button` | Combined entity; `event_type` is `brightness_up` / `brightness_down` / `toggle` |
 | `sensor.<name>_brightness_level` | Stored brightness % (meaningful in dial mode) |
 | `binary_sensor.<name>_power_state` | On/off state (meaningful in dial mode) |
+| `button.<name>_press_*` | Virtual buttons: pressing them in HA fires the same events as a physical press (with `virtual: true` in the event data) |
 
 Every press also fires a `tplink_buttons_event` on the Home Assistant event
 bus with `device_id`, `name`, `button`, `count`, and `delta`/`to_state`.
@@ -69,6 +70,12 @@ Two ways to add a switch:
 - **Manual**: host/IP plus your TP-Link cloud credentials (the ones the
   device was provisioned with; needed for the KLAP handshake — traffic stays
   local).
+
+On first setup the integration **disables the core tplink `light`, `number`
+(smooth transitions), and `select` (preset) entities** for that switch, so
+the device stops being grouped with real lights in area cards, voice
+assistants, and light automations. This happens once — if you re-enable any
+of them in the entity registry they stay enabled.
 
 ### Options
 

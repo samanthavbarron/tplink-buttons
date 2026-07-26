@@ -14,7 +14,7 @@ from .const import BUTTONS, EVENT_TYPE_PRESSED, SIGNAL_PRESS
 from .coordinator import TplinkButtonsCoordinator
 from .entity import build_device_info
 
-_EVENT_DATA_KEYS = ("count", "delta", "to_state")
+_EVENT_DATA_KEYS = ("count", "delta", "to_state", "virtual")
 
 
 async def async_setup_entry(

@@ -57,6 +57,11 @@
       "toggle": { "name": "Toggle" },
       "button": { "name": "Button" }
     },
+    "button": {
+      "press_brightness_up": { "name": "Press brightness up" },
+      "press_brightness_down": { "name": "Press brightness down" },
+      "press_toggle": { "name": "Press toggle" }
+    },
     "sensor": {
       "brightness": { "name": "Brightness level" }
     },
