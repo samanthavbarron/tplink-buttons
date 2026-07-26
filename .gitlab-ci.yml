@@ -1,0 +1,61 @@
+stages:
+  - lint
+  - test
+  - release
+
+default:
+  image: python:3.13
+
+lint:
+  stage: lint
+  script:
+    - pip install --quiet ruff
+    - ruff check custom_components tests
+    - |
+      python - << 'EOF'
+      import json, pathlib
+      for f in pathlib.Path("custom_components").rglob("*.json"):
+          json.loads(f.read_text())
+          print("ok", f)
+      json.loads(pathlib.Path("hacs.json").read_text())
+      EOF
+
+test:
+  stage: test
+  script:
+    - pip install --quiet -r requirements_test.txt
+    - pytest tests -q
+
+build_zip:
+  stage: release
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - |
+      python - << EOF
+      import json
+      version = json.load(open("custom_components/tplink_buttons/manifest.json"))["version"]
+      tag = "$CI_COMMIT_TAG".lstrip("v")
+      assert version == tag, f"manifest version {version} != tag {tag}"
+      EOF
+    - cd custom_components && python -m zipfile -c ../tplink_buttons.zip tplink_buttons && cd ..
+    - 'curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file tplink_buttons.zip "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/tplink_buttons/${CI_COMMIT_TAG}/tplink_buttons.zip"'
+  artifacts:
+    paths:
+      - tplink_buttons.zip
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: [build_zip]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Releasing $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    description: "tplink_buttons $CI_COMMIT_TAG"
+    assets:
+      links:
+        - name: tplink_buttons.zip
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/tplink_buttons/${CI_COMMIT_TAG}/tplink_buttons.zip"

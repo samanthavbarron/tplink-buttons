@@ -46,16 +46,18 @@ Per switch:
 
 ## Installation
 
-### HACS (custom repository)
+Download `tplink_buttons.zip` from the latest [release](../../releases),
+extract it into your `config/custom_components/` directory (so the files sit
+in `config/custom_components/tplink_buttons/`), and restart Home Assistant.
 
-1. HACS → Integrations → ⋮ → Custom repositories
-2. Add this repository URL, category **Integration**
-3. Install "TP-Link Switch Buttons" and restart Home Assistant
+Or from a checkout:
 
-### Manual
+```sh
+cp -r custom_components/tplink_buttons /path/to/config/custom_components/
+```
 
-Copy `custom_components/tplink_buttons` into your `config/custom_components/`
-directory and restart Home Assistant.
+> HACS installation is not currently available: HACS only installs from
+> GitHub, and this project is hosted on GitLab.
 
 ## Configuration
 

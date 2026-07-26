@@ -6,14 +6,6 @@ import logging
 from typing import Any
 
 import voluptuous as vol
-from kasa import (
-    AuthenticationError,
-    Device,
-    DeviceConfig,
-    Discover,
-    KasaException,
-)
-
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -22,6 +14,13 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
+from kasa import (
+    AuthenticationError,
+    Device,
+    DeviceConfig,
+    Discover,
+    KasaException,
+)
 
 from .const import (
     CONF_ANCHOR_BRIGHTNESS,

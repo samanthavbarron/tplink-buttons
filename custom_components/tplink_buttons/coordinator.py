@@ -8,8 +8,6 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
-from kasa import AuthenticationError, Device, KasaException, Module
-
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -18,6 +16,7 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
 )
+from kasa import AuthenticationError, Device, KasaException, Module
 
 from .const import (
     BUS_EVENT,
@@ -46,6 +45,31 @@ class SwitchSample:
 
     is_on: bool
     brightness: int
+
+
+def detect_presses(
+    base: SwitchSample, cur: SwitchSample, step_size: int
+) -> list[dict[str, Any]]:
+    """Translate a state delta into one or more button press events."""
+    events: list[dict[str, Any]] = []
+    if cur.brightness != base.brightness:
+        delta = cur.brightness - base.brightness
+        events.append(
+            {
+                "button": BUTTON_UP if delta > 0 else BUTTON_DOWN,
+                "count": max(1, round(abs(delta) / step_size)),
+                "delta": delta,
+            }
+        )
+    if cur.is_on != base.is_on:
+        events.append(
+            {
+                "button": BUTTON_TOGGLE,
+                "count": 1,
+                "to_state": "on" if cur.is_on else "off",
+            }
+        )
+    return events
 
 
 class TplinkButtonsCoordinator(DataUpdateCoordinator[SwitchSample]):
@@ -102,7 +126,7 @@ class TplinkButtonsCoordinator(DataUpdateCoordinator[SwitchSample]):
 
         if self.mode != MODE_BUTTONS:
             if self.data is not None:
-                self._fire(self._detect(self.data, sample))
+                self._fire(detect_presses(self.data, sample, self.step_size))
             return sample
 
         now = time.monotonic()
@@ -127,36 +151,12 @@ class TplinkButtonsCoordinator(DataUpdateCoordinator[SwitchSample]):
                 self._settle_deadline = now + SETTLE_TIMEOUT
             return sample
 
-        events = self._detect(self.anchor, sample)
+        events = detect_presses(self.anchor, sample, self.step_size)
         if events:
             self._fire(events)
             await self._write_anchor()
             self._settle_deadline = now + SETTLE_TIMEOUT
         return sample
-
-    def _detect(
-        self, base: SwitchSample, cur: SwitchSample
-    ) -> list[dict[str, Any]]:
-        """Translate a state delta into one or more button press events."""
-        events: list[dict[str, Any]] = []
-        if cur.brightness != base.brightness:
-            delta = cur.brightness - base.brightness
-            events.append(
-                {
-                    "button": BUTTON_UP if delta > 0 else BUTTON_DOWN,
-                    "count": max(1, round(abs(delta) / self.step_size)),
-                    "delta": delta,
-                }
-            )
-        if cur.is_on != base.is_on:
-            events.append(
-                {
-                    "button": BUTTON_TOGGLE,
-                    "count": 1,
-                    "to_state": "on" if cur.is_on else "off",
-                }
-            )
-        return events
 
     @callback
     def simulate_press(self, button: str) -> None:

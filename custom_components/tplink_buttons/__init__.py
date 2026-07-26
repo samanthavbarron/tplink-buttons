@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import logging
 
-from kasa import AuthenticationError, Device, DeviceConfig, KasaException
-
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from kasa import AuthenticationError, Device, DeviceConfig, KasaException
 
 from .const import CONF_DEVICE_CONFIG, CONF_MODE, DEFAULT_MODE, MODE_DIAL
 from .coordinator import TplinkButtonsCoordinator

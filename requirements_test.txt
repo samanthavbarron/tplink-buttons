@@ -1,0 +1,2 @@
+pytest-homeassistant-custom-component
+python-kasa>=0.10.2
