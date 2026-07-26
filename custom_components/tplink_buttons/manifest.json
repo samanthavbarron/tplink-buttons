@@ -1,7 +1,7 @@
 {
   "domain": "tplink_buttons",
   "name": "TP-Link Switch Buttons",
-  "codeowners": [],
+  "codeowners": ["@samanthavbarron"],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://gitlab.samantha.wiki/samantha/tplink-buttons",
@@ -10,5 +10,5 @@
   "issue_tracker": "https://gitlab.samantha.wiki/samantha/tplink-buttons/-/issues",
   "loggers": ["kasa"],
   "requirements": ["python-kasa>=0.10.2"],
-  "version": "0.4.0"
+  "version": "0.4.1"
 }

@@ -6,6 +6,10 @@ stages:
 default:
   image: python:3.13
 
+# GitHub mirror (samanthavbarron/tplink-buttons) exists only so HACS can
+# install the integration; GitLab is the source of truth. The mirror and
+# github_release jobs require the GITHUB_TOKEN CI variable (repo scope).
+
 lint:
   stage: lint
   script:
@@ -43,6 +47,44 @@ build_zip:
   artifacts:
     paths:
       - tplink_buttons.zip
+
+mirror:
+  stage: release
+  variables:
+    GIT_DEPTH: 0
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_TAG
+  script:
+    - git remote remove github 2>/dev/null || true
+    - git remote add github "https://x-access-token:${GITHUB_TOKEN}@github.com/samanthavbarron/tplink-buttons.git"
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        git push github "refs/tags/$CI_COMMIT_TAG"
+      else
+        git push github "HEAD:refs/heads/main"
+      fi
+
+github_release:
+  stage: release
+  needs: [build_zip, mirror]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - |
+      curl --fail -s -X POST \
+        -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+        -H "Accept: application/vnd.github+json" \
+        "https://api.github.com/repos/samanthavbarron/tplink-buttons/releases" \
+        -d "{\"tag_name\": \"$CI_COMMIT_TAG\", \"name\": \"$CI_COMMIT_TAG\", \"body\": \"tplink_buttons $CI_COMMIT_TAG (mirrored from GitLab)\"}" \
+        > github_release.json
+    - RELEASE_ID=$(python -c "import json; print(json.load(open('github_release.json'))['id'])")
+    - |
+      curl --fail -s -X POST \
+        -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+        -H "Content-Type: application/zip" \
+        --data-binary @tplink_buttons.zip \
+        "https://uploads.github.com/repos/samanthavbarron/tplink-buttons/releases/${RELEASE_ID}/assets?name=tplink_buttons.zip" > /dev/null
 
 release:
   stage: release
