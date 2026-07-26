@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a TP-Link switch as buttons",
+        "menu_options": {
+          "existing": "Reuse a device from the TP-Link Smart Home integration",
+          "manual": "Connect manually with TP-Link credentials"
+        }
+      },
+      "existing": {
+        "title": "Pick the switch",
+        "data": {
+          "source_entry": "Device"
+        }
+      },
+      "manual": {
+        "title": "Connect to the switch",
+        "data": {
+          "host": "Host",
+          "username": "TP-Link cloud email",
+          "password": "TP-Link cloud password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the switch",
+      "invalid_auth": "Invalid authentication"
+    },
+    "abort": {
+      "already_configured": "This switch is already configured",
+      "cannot_connect": "Failed to connect to the switch",
+      "invalid_auth": "Invalid authentication",
+      "no_tplink_entries": "No devices found in the TP-Link Smart Home integration. Use manual setup instead."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Button detection options",
+        "data": {
+          "poll_interval": "Poll interval (seconds)",
+          "mode": "Detection mode",
+          "anchor_brightness": "Anchor brightness (buttons mode)",
+          "step_size": "Brightness % per physical press"
+        },
+        "data_description": {
+          "mode": "'buttons': the switch is reset to a neutral state after every press so all presses are detectable. 'dial': passive observation only; the device is never written to."
+        }
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "brightness_up": { "name": "Brightness up" },
+      "brightness_down": { "name": "Brightness down" },
+      "toggle": { "name": "Toggle" },
+      "button": { "name": "Button" }
+    },
+    "sensor": {
+      "brightness": { "name": "Brightness level" }
+    },
+    "binary_sensor": {
+      "power": { "name": "Power state" }
+    }
+  }
+}
