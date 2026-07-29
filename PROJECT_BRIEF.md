@@ -1,42 +1,83 @@
-# TP-Link Switch to Buttons
+# TP-Link Switch to Buttons — Project Brief
 
-TP-Link light switches currently appear in home assistant as if they control a light switch. This makes sense for standard use, however I would like to repurpose them.
+> Original goal: TP-Link TS25 light switches appear in Home Assistant as
+> lights. Most of mine aren't wired to anything (intentionally); I want them
+> to act as generic button pads for arbitrary automations instead.
+>
+> This brief now documents the final state of the project. User-facing
+> documentation lives in [README.md](README.md).
 
-Most of the TS25 light switches that I have aren't actually connected to anything (they're not even connected to appliances/outlets, they're genuinely disconnected). This is intentional.
+## Status: complete ✅
 
-Instead, I would like to use these switches as generic Home Assistant buttons that I can use for arbitrary purposes. I don't even want them to be an on/off switch, I just want them to be buttons that can be pressed, etc.
+The `tplink_buttons` custom integration is built, calibrated against real
+hardware, deployed to the live Home Assistant instance, and distributed via
+CI/CD with a HACS-installable GitHub mirror.
 
-Each TS25 switch has three buttons:
-1. Brightness up
-2. Brightness down
-3. On/off switch
+## What was built
 
-There are two states that the switch itself maintains:
-1. The on/off-ness of the on/off switch
-2. The brightness, of which there are 7 possible values (1-7)
+A Home Assistant custom integration (`custom_components/tplink_buttons`)
+that connects to each TS25 directly via python-kasa and polls it (0.5 s
+default). TP-Link's local protocol has no push and no press events, so
+presses are inferred from state deltas. In the default "buttons" mode the
+switch is pinned to a neutral anchor state after every press so all presses
+are always detectable; a passive "dial" mode exists as an alternative.
 
-I would like you to write a home assistant integration/addon/etc (whatever is appropriate) that can accomplish this.
+Per switch: three virtual press `button` entities, device triggers
+("Brightness up/down/Toggle pressed") for automations, and a
+`tplink_buttons_event` bus event carrying `button`, `count` (multi-press
+inference), `delta`, and `virtual`. On setup, the core tplink integration's
+`light`/`number`/`select` entities for that switch are disabled so the
+device is no longer grouped with real lights.
 
-# Testing/Deployment
+### Hardware calibration (measured on SWITCH D)
 
-For your testing, I would like you to use my live Home Assistant deployment (at https://hass.clamnet.io) to do this.
+Physical presses snap brightness to a 7-level grid: **1 / 18 / 34 / 51 /
+67 / 84 / 100** (the "7 possible values"). One press = ±16–17 %. The
+default anchor is 51 — on the grid — so multi-press counting from deltas is
+exact. Poll round trips are ~40–180 ms; press-to-event latency is bounded
+by the 0.5 s poll.
 
-Please note: This is an ACTUAL, LIVE Home Assistant deployment. There are lots of other things here that you should not touch.
+## Deployment
 
-The light switch you should use for testing is "light.switch_d". You may do whatever you need with this switch.
+Live HA (hass.clamnet.io, HAOS/RPi5) runs the integration for **SWITCH B,
+D, E, F**. Switches **A and C are deliberately excluded** (physical issues /
+other purposes). The install is **HACS-managed**: updates appear in HACS
+when a new release is tagged. No manual file copies.
 
-You can access the Home Assistant deployment from this machine via `ssh hass`. If you need additional credentials to interact with the deployment, just let me know.
+Config entries were created via the "reuse core tplink entry" flow — no
+credentials needed; the integration borrows host/connection
+parameters/credentials-hash from the existing core tplink entries.
 
-# Deliverable
+## Repositories & CI/CD
 
-Your deliverable for this project should be something that can be published/deployed and made available (presumably via HACS) to others.
+- **Source of truth:** https://gitlab.samantha.wiki/samantha/tplink-buttons
+  (private). Issues and development happen here.
+- **Distribution mirror:** https://github.com/samanthavbarron/tplink-buttons
+  (public, read-only). Exists only because HACS installs exclusively from
+  GitHub. HACS custom repository: `samanthavbarron/tplink-buttons`.
 
-If local deployment is fast for testing, that's fine. We'll just ultimately want to switch to something that has proper CI/CD set up later on.
+GitLab CI pipeline (green):
 
-This machine is set up to authenticate with my self-hosted GitLab instance at https://gitlab.samantha.wiki (auth'd with `glab` on the CLI). You can store your code in a (private for now) repository which you should create.
+| Job | When | What |
+| --- | --- | --- |
+| lint | always | ruff + JSON validation |
+| test | always | pytest (pytest-homeassistant-custom-component); detection-logic and config-flow tests, run against a newer HA than production as a forward-compat check |
+| build_zip | tags | zip the integration, assert manifest version == tag, upload to package registry |
+| release | tags | GitLab release with the zip attached |
+| mirror | main + tags | push refs to the GitHub mirror (after tests pass) |
+| github_release | tags | GitHub release with the zip — this is what HACS consumes |
 
-# Next Steps
+**Release process:** bump `version` in `manifest.json` → commit → `git tag
+vX.Y.Z && git push origin main vX.Y.Z` → CI does everything else → update
+via HACS in HA. The GitHub token lives in the masked `GITHUB_TOKEN` CI
+variable on the GitLab project.
 
-Do some background research about how TS25's currently connect to Home Assistant, etc.
+## Operational notes
 
-Then please ask additional clarifying questions for this task. If something I've said is wrong, please let me know.
+- HA box access: `ssh hass`; `ha` CLI and `SUPERVISOR_TOKEN` need a login
+  shell (`ssh hass -t 'bash -lc ...'`); full core REST API available via
+  `http://supervisor/core/api` with the supervisor token.
+- Local tests: `python3 -m venv .venv-test && .venv-test/bin/pip install -r
+  requirements_test.txt && .venv-test/bin/pytest tests`.
+- This machine's git config is read-only (NixOS); for manual GitHub pushes
+  use `git -c credential.helper='!gh auth git-credential' push github …`.
