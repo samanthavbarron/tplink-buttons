@@ -21,17 +21,26 @@
           "username": "TP-Link cloud email",
           "password": "TP-Link cloud password"
         }
+      },
+      "reconfigure": {
+        "title": "Update the switch address",
+        "description": "Enter the new address of this same switch. Saved credentials and button entities are retained.",
+        "data": {
+          "host": "Host"
+        }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to the switch",
-      "invalid_auth": "Invalid authentication"
+      "invalid_auth": "Invalid authentication",
+      "wrong_device": "The address belongs to a different switch"
     },
     "abort": {
       "already_configured": "This switch is already configured",
       "cannot_connect": "Failed to connect to the switch",
       "invalid_auth": "Invalid authentication",
-      "no_tplink_entries": "No devices found in the TP-Link Smart Home integration. Use manual setup instead."
+      "no_tplink_entries": "No devices found in the TP-Link Smart Home integration. Use manual setup instead.",
+      "reconfigure_successful": "Switch address updated"
     }
   },
   "options": {
@@ -59,15 +68,25 @@
   },
   "entity": {
     "button": {
-      "press_brightness_up": { "name": "Press brightness up" },
-      "press_brightness_down": { "name": "Press brightness down" },
-      "press_toggle": { "name": "Press toggle" }
+      "press_brightness_up": {
+        "name": "Press brightness up"
+      },
+      "press_brightness_down": {
+        "name": "Press brightness down"
+      },
+      "press_toggle": {
+        "name": "Press toggle"
+      }
     },
     "sensor": {
-      "brightness": { "name": "Brightness level" }
+      "brightness": {
+        "name": "Brightness level"
+      }
     },
     "binary_sensor": {
-      "power": { "name": "Power state" }
+      "power": {
+        "name": "Power state"
+      }
     }
   }
 }

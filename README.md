@@ -95,6 +95,12 @@ of them in the entity registry they stay enabled.
 
 ### Options
 
+To change a switch's IP address, open its integration entry's **Reconfigure**
+action and enter the new address. The integration uses the saved credentials
+and verifies the switch's existing device identity before saving the change.
+Existing button entities, options and automations are retained. Update the core
+TP-Link integration separately if it is also configured for that switch.
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | Poll interval | 0.5 s | Press-to-event latency ceiling |

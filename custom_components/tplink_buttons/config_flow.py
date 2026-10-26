@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from copy import deepcopy
 from typing import Any
 
 import voluptuous as vol
@@ -53,6 +54,44 @@ class TplinkButtonsConfigFlow(ConfigFlow, domain=DOMAIN):
     connection parameters or by connecting with TP-Link cloud credentials."""
 
     VERSION = 1
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the address only after authenticating the same physical switch."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            device_config = deepcopy(entry.data[CONF_DEVICE_CONFIG])
+            device_config[CONF_HOST] = user_input[CONF_HOST]
+            device = None
+            try:
+                device = await Device.connect(
+                    config=DeviceConfig.from_dict(device_config)
+                )
+                await device.update()
+                if device.device_id != entry.unique_id:
+                    errors["base"] = "wrong_device"
+            except AuthenticationError:
+                errors["base"] = "invalid_auth"
+            except (KasaException, TimeoutError):
+                errors["base"] = "cannot_connect"
+            finally:
+                if device is not None:
+                    await device.disconnect()
+            if not errors:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_DEVICE_CONFIG: device_config}
+                )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_HOST): str}),
+                {CONF_HOST: entry.data[CONF_DEVICE_CONFIG][CONF_HOST]},
+            ),
+            errors=errors,
+        )
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
