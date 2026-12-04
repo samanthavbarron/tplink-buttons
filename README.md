@@ -1,3 +1,8 @@
+<!-- moved-to-tangled -->
+> [!IMPORTANT]
+> **This repository has moved to [tangled.org/samantha.wiki/tplink-buttons](https://tangled.org/samantha.wiki/tplink-buttons).**
+> This GitHub copy is archived and no longer updated.
+
 # TP-Link Switch Buttons
 
 Use TP-Link Wi-Fi dimmer switches (TS25 and similar) as **generic button pads**
